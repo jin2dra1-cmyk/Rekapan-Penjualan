@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekapan Penjualan</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #3730a3;
+      --primary-hover: #312e81;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    input[type="password"],
+    select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(55, 48, 163, 0.12);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Chart */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 13px;
+    }
+
+    thead {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-lama { background: #e2e8f0; color: #334155; }
+    .badge-baru { background: #fef3c7; color: #92400e; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+    }
+
+    .modal-hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      color: #fff;
+      font-size: 20px;
+      padding: 0 6px;
+      border: none;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Scan Modal Specific */
+    .api-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+
+    .api-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .api-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .api-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .thumbs img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin: 10px 0;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      word-break: break-word;
+    }
+
+    .banner-error {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .banner-success {
+      background: var(--success-bg);
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    /* Stacked card layout for scan preview */
+    .preview-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .preview-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .preview-field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .preview-field input,
+    .preview-field select {
+      width: 100%;
+    }
+
+    .preview-full {
+      grid-column: 1 / -1;
+    }
+
+    .ppn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .preview-grid, .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .api-row {
+        flex-direction: column;
+      }
+    }
+
+    @media print {
+      header, .no-print, .modal-overlay {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">RP</div>
+        <div>
+          <h1>Rekapan Penjualan</h1>
+          <p>Multi-Bulan &bull; Tersimpan otomatis di perangkat</p>
+        </div>
+      </div>
+      <div class="header-actions no-print">
+        <button id="btnOpenScan" class="btn-accent" type="button">Scan Faktur (AI)</button>
+        <button id="btnAddManual" class="btn-primary" type="button">+ Tambah Data</button>
+        <button id="btnExportCsv" class="btn-outline" type="button">Ekspor CSV</button>
+        <button id="btnPrint" class="btn-outline" type="button">Cetak / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Controls -->
+    <div class="card no-print">
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="monthPicker" style="font-size:12px;font-weight:600;">Bulan:</label>
+          <input type="month" id="monthPicker" />
+          <input type="text" id="searchInput" placeholder="Cari outlet..." style="min-width:160px;" />
+          <select id="filterStatus">
+            <option value="all">Semua Status</option>
+            <option value="Lama">Lama</option>
+            <option value="Baru">Baru</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <button id="btnBackup" class="btn-outline btn-sm" type="button">Backup .JSON</button>
+          <button id="btnRestore" class="btn-outline btn-sm" type="button">Restore .JSON</button>
+          <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Omzet Bulan Ini</div>
+        <div class="stat-value" id="statTotal">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Minggu I (1–7)</div>
+        <div class="stat-value" id="statM1">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Minggu II (8–14)</div>
+        <div class="stat-value" id="statM2">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Minggu III (15–21)</div>
+        <div class="stat-value" id="statM3">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Minggu IV (22–31)</div>
+        <div class="stat-value" id="statM4">Rp 0</div>
+      </div>
+    </div>
+
+    <!-- SVG Bar Chart -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:14px;font-weight:700;">Grafik Omzet Mingguan (M1–M4)</h2>
+        <span style="font-size:12px;color:var(--muted);" id="chartSubtitle">-</span>
+      </div>
+      <div class="chart-wrap" id="svgChartContainer"></div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:14px;font-weight:700;">Tabel Rekap Outlet (<span id="outletCount">0</span> outlet)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;">No</th>
+              <th>Nama Outlet</th>
+              <th style="width:80px;">Status</th>
+              <th class="num">M1</th>
+              <th class="num">M2</th>
+              <th class="num">M3</th>
+              <th class="num">M4</th>
+              <th class="num">Total</th>
+              <th class="no-print" style="width:110px;text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="recapTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Scan Multi-Faktur AI -->
+  <div id="scanModal" class="modal-overlay modal-hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Scan / Foto Multi-Faktur Otomatis (AI)</h2>
+        <button class="modal-close" type="button" id="btnCloseScan">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="api-box">
+          <label for="geminiApiKey">API Key Gemini (disimpan lokal di browser ini):</label>
+          <div class="api-row">
+            <input type="password" id="geminiApiKey" placeholder="Tempel API Key Gemini Anda..." />
+            <button id="btnSaveKey" class="btn-primary" type="button">Simpan Key</button>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin-top:6px;">
+            Jangan menaruh API key di kode GitHub publik. Kunci disimpan lokal di perangkat Anda.
+          </p>
+        </div>
+
+        <div class="control-group" style="margin-bottom:8px;">
+          <button id="btnCamera" class="btn-accent" type="button">Kamera HP</button>
+          <button id="btnPickFiles" class="btn-outline" type="button">Pilih Foto (Bisa Banyak)</button>
+          <button id="btnProcessScan" class="btn-primary" type="button">Proses Scan AI</button>
+          <button id="btnClearScan" class="btn-outline" type="button">Bersihkan</button>
+        </div>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" />
+        <input type="file" id="multiFileInput" accept="image/*" multiple style="display:none;" />
+
+        <div id="fileCountLabel" style="font-size:12px;color:var(--muted);">0 foto dipilih</div>
+        <div class="thumbs" id="thumbsContainer"></div>
+
+        <div id="scanBanner" class="banner" style="display:none;"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;">
+          <strong style="font-size:13px;">Daftar Pratinjau Faktur</strong>
+          <button id="btnAddScanRow" class="btn-outline btn-sm" type="button">+ Tambah Baris Manual</button>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;font-size:12px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
+            <input type="checkbox" id="chkSelectAll" checked /> Pilih Semua Faktur
+          </label>
+          <span id="previewCountLabel">0 baris</span>
+        </div>
+
+        <div id="previewList"></div>
+      </div>
+      <div class="modal-footer">
+        <div style="font-size:13px;font-weight:600;">
+          Terpilih: <span id="selectedCount">0</span> faktur &bull; Total: <span id="selectedTotal">Rp 0</span>
+        </div>
+        <div class="control-group">
+          <button id="btnCancelScan" class="btn-outline" type="button">Batal</button>
+          <button id="btnSaveScanned" class="btn-primary" type="button">Simpan Semua ke Rekap</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Manual -->
+  <div id="editModal" class="modal-overlay modal-hidden">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h2 id="editModalTitle">Tambah / Edit Outlet</h2>
+        <button class="modal-close" type="button" id="btnCloseEdit">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editOutletId" />
+        <div class="form-grid">
+          <div class="form-group preview-full">
+            <label for="editName">Nama Outlet</label>
+            <input type="text" id="editName" placeholder="Contoh: APOTEK CHERIMED SINGARAJA" />
+          </div>
+          <div class="form-group preview-full">
+            <label for="editStatus">Status</label>
+            <select id="editStatus">
+              <option value="Lama">Lama</option>
+              <option value="Baru">Baru</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editM1">Minggu I (Rp)</label>
+            <input type="number" id="editM1" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="editM2">Minggu II (Rp)</label>
+            <input type="number" id="editM2" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="editM3">Minggu III (Rp)</label>
+            <input type="number" id="editM3" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="editM4">Minggu IV (Rp)</label>
+            <input type="number" id="editM4" min="0" value="0" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelEdit" class="btn-outline" type="button">Batal</button>
+        <button id="btnSaveEdit" class="btn-primary" type="button">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'rekapan_penjualan_v1';
+      var API_KEY_STORAGE = 'rekapan_gemini_api_key';
+      var memoryFallback = {};
+
+      var DEFAULT_OUTLETS = [
+        'APOTEK KARUNIA FARMA',
+        'APOTEK KRISNA FARMA',
+        'APOTEK SEHAT FARMA',
+        'APOTEK N-33 FARMA',
+        'APOTEK KRISHNA FARMA',
+        'APOTEK MENYALI HUSADA',
+        'APOTEK TOYA ANYAR',
+        'APOTEK SANJAYA FARMA',
+        'APOTEK KUBU FARMA',
+        'APOTEK YOGA FARMA',
+        'APOTEK CHERIMED SINGARAJA'
+      ];
+
+      function safeGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return memoryFallback[key] || null;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          memoryFallback[key] = val;
+        }
+      }
+
+      function getCurrentMonth() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        return d.getFullYear() + '-' + m;
+      }
+
+      function getTodayIso() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return d.getFullYear() + '-' + m + '-' + day;
+      }
+
+      function weekFromDate(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string') return 'M4';
+        var parts = isoDate.split('-');
+        var day = parseInt(parts[2], 10);
+        if (isNaN(day)) return 'M4';
+        if (day <= 7) return 'M1';
+        if (day <= 14) return 'M2';
+        if (day <= 21) return 'M3';
+        return 'M4';
+      }
+
+      function formatRp(num) {
+        var n = Math.round(Number(num) || 0);
+        return 'Rp ' + n.toLocaleString('id-ID');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      var db = {};
+      var currentMonth = getCurrentMonth();
+      var pendingFiles = [];
+      var scannedInvoices = [];
+
+      function loadDb() {
+        try {
+          var raw = safeGet(STORAGE_KEY);
+          if (raw) {
+            db = JSON.parse(raw) || {};
+          }
+        } catch (e) {
+          db = {};
+        }
+        ensureMonth(currentMonth);
+      }
+
+      function saveDb() {
+        try {
+          safeSet(STORAGE_KEY, JSON.stringify(db));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function ensureMonth(monthKey) {
+        if (!Array.isArray(db[monthKey])) {
+          db[monthKey] = DEFAULT_OUTLETS.map(function (name, idx) {
+            return {
+              id: 'out_' + Date.now() + '_' + idx,
+              name: name,
+              status: 'Lama',
+              M1: 0,
+              M2: 0,
+              M3: 0,
+              M4: 0
+            };
+          });
+          saveDb();
+        }
+      }
+
+      function getFilteredRows() {
+        ensureMonth(currentMonth);
+        var rows = db[currentMonth] || [];
+        var q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        var st = document.getElementById('filterStatus').value || 'all';
+        return rows.filter(function (r) {
+          var matchQ = !q || r.name.toLowerCase().indexOf(q) !== -1;
+          var matchS = st === 'all' || r.status === st;
+          return matchQ && matchS;
+        });
+      }
+
+      function renderChart(m1, m2, m3, m4) {
+        var container = document.getElementById('svgChartContainer');
+        var data = [
+          { label: 'M1', val: m1 },
+          { label: 'M2', val: m2 },
+          { label: 'M3', val: m3 },
+          { label: 'M4', val: m4 }
+        ];
+        var maxVal = Math.max(m1, m2, m3, m4, 1);
+        var w = 520;
+        var h = 160;
+        var barW = 70;
+        var gap = 45;
+        var startX = 48;
+        var baseY = 128;
+        var maxBarH = 95;
+
+        var bars = data.map(function (d, i) {
+          var bh = Math.round((d.val / maxVal) * maxBarH);
+          var x = startX + i * (barW + gap);
+          var y = baseY - bh;
+          var shortVal = d.val >= 1000000 ? (d.val / 1000000).toFixed(1) + 'jt' : (d.val > 0 ? Math.round(d.val / 1000) + 'rb' : '0');
+          return (
+            '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + bh + '" rx="6" fill="#3730a3" />' +
+            '<text x="' + (x + barW / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="11" fill="#334155" font-weight="600">' + shortVal + '</text>' +
+            '<text x="' + (x + barW / 2) + '" y="' + (baseY + 18) + '" text-anchor="middle" font-size="12" fill="#0f172a" font-weight="700">' + d.label + '</text>'
+          );
+        }).join('');
+
+        container.innerHTML =
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-width:560px;height:auto;display:block;">' +
+          '<line x1="20" y1="' + baseY + '" x2="' + (w - 20) + '" y2="' + baseY + '" stroke="#cbd5e1" stroke-width="1" />' +
+          bars +
+          '</svg>';
+
+        document.getElementById('chartSubtitle').textContent = 'Periode ' + currentMonth;
+      }
+
+      function renderTable() {
+        var rows = getFilteredRows();
+        var tbody = document.getElementById('recapTableBody');
+        var sumM1 = 0, sumM2 = 0, sumM3 = 0, sumM4 = 0;
+
+        (db[currentMonth] || []).forEach(function (r) {
+          sumM1 += Number(r.M1) || 0;
+          sumM2 += Number(r.M2) || 0;
+          sumM3 += Number(r.M3) || 0;
+          sumM4 += Number(r.M4) || 0;
+        });
+
+        var totalAll = sumM1 + sumM2 + sumM3 + sumM4;
+        document.getElementById('statTotal').textContent = formatRp(totalAll);
+        document.getElementById('statM1').textContent = formatRp(sumM1);
+        document.getElementById('statM2').textContent = formatRp(sumM2);
+        document.getElementById('statM3').textContent = formatRp(sumM3);
+        document.getElementById('statM4').textContent = formatRp(sumM4);
+        document.getElementById('outletCount').textContent = String(rows.length);
+        renderChart(sumM1, sumM2, sumM3, sumM4);
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-state">Tidak ada data outlet yang sesuai filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (r, idx) {
+          var rowTotal = (Number(r.M1) || 0) + (Number(r.M2) || 0) + (Number(r.M3) || 0) + (Number(r.M4) || 0);
+          var badgeClass = r.status === 'Baru' ? 'badge-baru' : 'badge-lama';
+          return (
+            '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+              '<td><span class="badge ' + badgeClass + '">' + escapeHtml(r.status) + '</span></td>' +
+              '<td class="num">' + formatRp(r.M1) + '</td>' +
+              '<td class="num">' + formatRp(r.M2) + '</td>' +
+              '<td class="num">' + formatRp(r.M3) + '</td>' +
+              '<td class="num">' + formatRp(r.M4) + '</td>' +
+              '<td class="num"><strong>' + formatRp(rowTotal) + '</strong></td>' +
+              '<td class="no-print" style="text-align:center;">' +
+                '<button class="btn-outline btn-sm" type="button" data-edit-id="' + escapeHtml(r.id) + '">Edit</button> ' +
+                '<button class="btn-danger btn-sm" type="button" data-del-id="' + escapeHtml(r.id) + '">&times;</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      /* Scan Modal Logic */
+      function setScanBanner(msg, type) {
+        var el = document.getElementById('scanBanner');
+        if (!msg) {
+          el.style.display = 'none';
+          el.textContent = '';
+          return;
+        }
+        el.className = 'banner' + (type === 'error' ? ' banner-error' : (type === 'success' ? ' banner-success' : ''));
+        el.textContent = msg;
+        el.style.display = 'block';
+      }
+
+      function renderThumbs() {
+        var wrap = document.getElementById('thumbsContainer');
+        document.getElementById('fileCountLabel').textContent = pendingFiles.length + ' foto dipilih';
+        wrap.innerHTML = '';
+        pendingFiles.forEach(function (file) {
+          var img = document.createElement('img');
+          var reader = new FileReader();
+          reader.onload = function (ev) { img.src = ev.target.result; };
+          reader.readAsDataURL(file);
+          wrap.appendChild(img);
+        });
+      }
+
+      function calcInvoiceFinal(inv) {
+        var base = Number(inv.add_ppn ? inv.dpp : inv.grand_total) || 0;
+        if (inv.add_ppn) {
+          return Math.round(base * 1.11);
+        }
+        return Math.round(Number(inv.grand_total) || 0);
+      }
+
+      function updatePreviewSummary() {
+        var count = 0;
+        var total = 0;
+        scannedInvoices.forEach(function (inv) {
+          if (inv.selected) {
+            count++;
+            total += calcInvoiceFinal(inv);
+          }
+        });
+        document.getElementById('previewCountLabel').textContent = scannedInvoices.length + ' baris';
+        document.getElementById('selectedCount').textContent = String(count);
+        document.getElementById('selectedTotal').textContent = formatRp(total);
+      }
+
+      function renderPreviewList() {
+        var list = document.getElementById('previewList');
+        if (!scannedInvoices.length) {
+          list.innerHTML = '<div class="empty-state" style="border:1px dashed var(--border);border-radius:10px;">Belum ada baris faktur. Unggah foto lalu klik <strong>Proses Scan AI</strong>, atau klik <strong>+ Tambah Baris Manual</strong>.</div>';
+          updatePreviewSummary();
+          return;
+        }
+
+        list.innerHTML = scannedInvoices.map(function (inv, idx) {
+          var finalVal = calcInvoiceFinal(inv);
+          return (
+            '<div class="preview-card" data-idx="' + idx + '">' +
+              '<div class="preview-card-top">' +
+                '<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;">' +
+                  '<input type="checkbox" class="inv-chk" data-idx="' + idx + '"' + (inv.selected ? ' checked' : '') + ' /> Faktur #' + (idx + 1) +
+                '</label>' +
+                '<button type="button" class="btn-outline btn-sm inv-remove" data-idx="' + idx + '">Hapus</button>' +
+              '</div>' +
+              '<div class="preview-grid">' +
+                '<div class="preview-field">' +
+                  '<label>No. Faktur</label>' +
+                  '<input type="text" class="inv-no" data-idx="' + idx + '" value="' + escapeHtml(inv.no_faktur) + '" placeholder="No. Faktur" />' +
+                '</div>' +
+                '<div class="preview-field">' +
+                  '<label>Tanggal</label>' +
+                  '<input type="date" class="inv-tgl" data-idx="' + idx + '" value="' + escapeHtml(inv.tanggal) + '" />' +
+                '</div>' +
+                '<div class="preview-field preview-full">' +
+                  '<label>Nama Outlet / Pelanggan</label>' +
+                  '<input type="text" class="inv-outlet" data-idx="' + idx + '" value="' + escapeHtml(inv.nama_outlet) + '" placeholder="Nama Outlet" />' +
+                '</div>' +
+                '<div class="preview-field">' +
+                  '<label>Minggu</label>' +
+                  '<select class="inv-wk" data-idx="' + idx + '">' +
+                    '<option value="M1"' + (inv.week === 'M1' ? ' selected' : '') + '>M1 (1–7)</option>' +
+                    '<option value="M2"' + (inv.week === 'M2' ? ' selected' : '') + '>M2 (8–14)</option>' +
+                    '<option value="M3"' + (inv.week === 'M3' ? ' selected' : '') + '>M3 (15–21)</option>' +
+                    '<option value="M4"' + (inv.week === 'M4' ? ' selected' : '') + '>M4 (22–31)</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="preview-field">' +
+                  '<label>DPP (Rp)</label>' +
+                  '<input type="number" class="inv-dpp" data-idx="' + idx + '" value="' + (Number(inv.dpp) || 0) + '" min="0" />' +
+                '</div>' +
+                '<div class="preview-field">' +
+                  '<label>Grand Total (Rp)</label>' +
+                  '<input type="number" class="inv-gt" data-idx="' + idx + '" value="' + (Number(inv.grand_total) || 0) + '" min="0" />' +
+                '</div>' +
+                '<div class="preview-field">' +
+                  '<label>Nilai Masuk Rekap</label>' +
+                  '<input type="text" class="inv-final" data-idx="' + idx + '" value="' + formatRp(finalVal) + '" readonly style="background:#f8fafc;font-weight:700;" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="ppn-row">' +
+                '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;">' +
+                  '<input type="checkbox" class="inv-ppn" data-idx="' + idx + '"' + (inv.add_ppn ? ' checked' : '') + ' /> Tambah PPN 11% dari DPP' +
+                '</label>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        updatePreviewSummary();
+      }
+
+      function readFileAsDataURL(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error('Gagal membaca file gambar')); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function processScanAI() {
+        if (!pendingFiles.length) {
+          setScanBanner('Pilih foto faktur terlebih dahulu.', 'warn');
+          return;
+        }
+        var apiKey = (document.getElementById('geminiApiKey').value || '').trim();
+        if (!apiKey) {
+          setScanBanner('Masukkan API Key Gemini terlebih dahulu untuk fitur scan AI otomatis, atau gunakan "+ Tambah Baris Manual".', 'warn');
+          return;
+        }
+
+        var btn = document.getElementById('btnProcessScan');
+        btn.disabled = true;
+        setScanBanner('Sedang memindai ' + pendingFiles.length + ' foto dengan Gemini AI...', 'warn');
+
+        var todayIso = getTodayIso();
+        var added = 0;
+        var lastError = '';
+
+        for (var i = 0; i < pendingFiles.length; i++) {
+          try {
+            var dataUrl = await readFileAsDataURL(pendingFiles[i]);
+            var base64 = dataUrl.split(',')[1];
+            var mime = pendingFiles[i].type || 'image/jpeg';
+            var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+            var prompt =
+              'Ekstrak semua faktur penjualan dari gambar ini (bisa lebih dari 1 faktur dalam satu foto). ' +
+              'Kembalikan JSON valid dengan format: {"invoices":[{"no_faktur":"","tanggal":"YYYY-MM-DD","nama_outlet":"","dpp":0,"grand_total":0,"has_grand_total":true}]}. ' +
+              'Semua angka harus integer Rupiah tanpa titik/koma.';
+
+            var res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify({
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    { text: prompt },
+                    { inline_data: { mime_type: mime, data: base64 } }
+                  ]
+                }],
+                generationConfig: {
+                  responseMimeType: 'application/json'
+                }
+              })
+            });
+
+            var rawText = await res.text();
+            if (!res.ok) {
+              lastError = 'HTTP ' + res.status + ': ' + rawText.slice(0, 220);
+              continue;
+            }
+
+            var json;
+            try {
+              json = JSON.parse(rawText);
+            } catch (eJson) {
+              lastError = 'Respons server bukan JSON valid: ' + rawText.slice(0, 160);
+              continue;
+            }
+
+            var txt =
+              json &&
+              json.candidates &&
+              json.candidates[0] &&
+              json.candidates[0].content &&
+              json.candidates[0].content.parts &&
+              json.candidates[0].content.parts[0] &&
+              json.candidates[0].content.parts[0].text;
+
+            if (!txt) {
+              lastError = 'Respons AI kosong pada foto ke-' + (i + 1) + '.';
+              continue;
+            }
+
+            var parsed;
+            try {
+              parsed = JSON.parse(txt);
+            } catch (eParse) {
+              lastError = 'Gagal parse JSON faktur foto ke-' + (i + 1) + ': ' + String(txt).slice(0, 160);
+              continue;
+            }
+
+            var list = Array.isArray(parsed.invoices) ? parsed.invoices : [];
+            list.forEach(function (inv) {
+              var hasGT = Boolean(inv.has_grand_total) && Number(inv.grand_total) > 0;
+              var dpp = Math.round(Number(inv.dpp) || 0);
+              var rawGT = Math.round(Number(inv.grand_total) || 0);
+              var tgl = inv.tanggal || todayIso;
+              scannedInvoices.push({
+                selected: true,
+                no_faktur: inv.no_faktur || '',
+                tanggal: tgl,
+                nama_outlet: inv.nama_outlet || '',
+                week: weekFromDate(tgl),
+                dpp: dpp,
+                grand_total: rawGT,
+                add_ppn: !hasGT
+              });
+              added++;
+            });
+          } catch (err) {
+            lastError = 'Error jaringan/proses foto ke-' + (i + 1) + ': ' + (err && err.message ? err.message : String(err));
+          }
+        }
+
+        btn.disabled = false;
+        renderPreviewList();
+
+        if (added > 0 && !lastError) {
+          setScanBanner('Berhasil mengekstrak ' + added + ' faktur. Periksa data lalu klik "Simpan Semua ke Rekap".', 'success');
+        } else if (added > 0 && lastError) {
+          setScanBanner('Berhasil mengekstrak ' + added + ' faktur, namun ada kendala: ' + lastError, 'warn');
+        } else {
+          setScanBanner('Tidak dapat mengekstrak faktur. ' + (lastError || 'Cek koneksi atau API Key Anda.'), 'error');
+        }
+      }
+
+      function saveScannedToRecap() {
+        var selected = scannedInvoices.filter(function (inv) { return inv.selected; });
+        if (!selected.length) {
+          setScanBanner('Pilih minimal 1 faktur untuk disimpan ke rekap.', 'warn');
+          return;
+        }
+        ensureMonth(currentMonth);
+        var rows = db[currentMonth];
+
+        selected.forEach(function (inv) {
+          var name = (inv.nama_outlet || '').trim().toUpperCase();
+          if (!name) name = 'OUTLET TANPA NAMA';
+          var val = calcInvoiceFinal(inv);
+          var wk = ['M1', 'M2', 'M3', 'M4'].indexOf(inv.week) !== -1 ? inv.week : 'M4';
+
+          var existing = rows.find(function (r) {
+            return r.name.trim().toUpperCase() === name;
+          });
+          if (existing) {
+            existing[wk] = (Number(existing[wk]) || 0) + val;
+          } else {
+            var newRow = {
+              id: 'out_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              name: name,
+              status: 'Baru',
+              M1: 0,
+              M2: 0,
+              M3: 0,
+              M4: 0
+            };
+            newRow[wk] = val;
+            rows.push(newRow);
+          }
+        });
+
+        saveDb();
+        renderTable();
+        closeModal('scanModal');
+        scannedInvoices = [];
+        pendingFiles = [];
+        renderThumbs();
+        renderPreviewList();
+      }
+
+      /* Edit Modal Logic */
+      function openEditModal(outletId) {
+        ensureMonth(currentMonth);
+        var row = outletId ? (db[currentMonth] || []).find(function (r) { return r.id === outletId; }) : null;
+        document.getElementById('editModalTitle').textContent = row ? 'Edit Data Outlet' : 'Tambah Outlet Baru';
+        document.getElementById('editOutletId').value = row ? row.id : '';
+        document.getElementById('editName').value = row ? row.name : '';
+        document.getElementById('editStatus').value = row ? row.status : 'Baru';
+        document.getElementById('editM1').value = row ? (Number(row.M1) || 0) : 0;
+        document.getElementById('editM2').value = row ? (Number(row.M2) || 0) : 0;
+        document.getElementById('editM3').value = row ? (Number(row.M3) || 0) : 0;
+        document.getElementById('editM4').value = row ? (Number(row.M4) || 0) : 0;
+        openModal('editModal');
+      }
+
+      function saveEditModal() {
+        var id = document.getElementById('editOutletId').value;
+        var name = (document.getElementById('editName').value || '').trim().toUpperCase();
+        if (!name) {
+          alert('Nama outlet wajib diisi.');
+          return;
+        }
+        var status = document.getElementById('editStatus').value || 'Baru';
+        var m1 = Math.max(0, Math.round(Number(document.getElementById('editM1').value) || 0));
+        var m2 = Math.max(0, Math.round(Number(document.getElementById('editM2').value) || 0));
+        var m3 = Math.max(0, Math.round(Number(document.getElementById('editM3').value) || 0));
+        var m4 = Math.max(0, Math.round(Number(document.getElementById('editM4').value) || 0));
+
+        ensureMonth(currentMonth);
+        if (id) {
+          var existing = db[currentMonth].find(function (r) { return r.id === id; });
+          if (existing) {
+            existing.name = name;
+            existing.status = status;
+            existing.M1 = m1;
+            existing.M2 = m2;
+            existing.M3 = m3;
+            existing.M4 = m4;
+          }
+        } else {
+          db[currentMonth].push({
+            id: 'out_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: name,
+            status: status,
+            M1: m1,
+            M2: m2,
+            M3: m3,
+            M4: m4
+          });
+        }
+        saveDb();
+        renderTable();
+        closeModal('editModal');
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('modal-hidden');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('modal-hidden');
+      }
+
+      function exportCsv() {
+        ensureMonth(currentMonth);
+        var rows = db[currentMonth] || [];
+        var lines = ['No,Nama Outlet,Status,Minggu I,Minggu II,Minggu III,Minggu IV,Total'];
+        rows.forEach(function (r, idx) {
+          var t = (Number(r.M1) || 0) + (Number(r.M2) || 0) + (Number(r.M3) || 0) + (Number(r.M4) || 0);
+          var safeName = '"' + String(r.name).replace(/"/g, '""') + '"';
+          lines.push([idx + 1, safeName, r.status, r.M1 || 0, r.M2 || 0, r.M3 || 0, r.M4 || 0, t].join(','));
+        });
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'rekapan_penjualan_' + currentMonth + '.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function backupJson() {
+        var blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'backup_rekapan_penjualan.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        document.getElementById('monthPicker').value = currentMonth;
+        document.getElementById('monthPicker').addEventListener('change', function (e) {
+          if (e.target.value) {
+            currentMonth = e.target.value;
+            ensureMonth(currentMonth);
+            renderTable();
+          }
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderTable);
+        document.getElementById('filterStatus').addEventListener('change', renderTable);
+
+        document.getElementById('btnOpenScan').addEventListener('click', function () {
+          var savedKey = safeGet(API_KEY_STORAGE) || '';
+          document.getElementById('geminiApiKey').value = savedKey;
+          openModal('scanModal');
+        });
+        document.getElementById('btnCloseScan').addEventListener('click', function () { closeModal('scanModal'); });
+        document.getElementById('btnCancelScan').addEventListener('click', function () { closeModal('scanModal'); });
+
+        document.getElementById('btnSaveKey').addEventListener('click', function () {
+          var k = (document.getElementById('geminiApiKey').value || '').trim();
+          safeSet(API_KEY_STORAGE, k);
+          setScanBanner(k ? 'API Key tersimpan lokal di browser ini.' : 'API Key dikosongkan.', 'success');
+        });
+
+        document.getElementById('btnCamera').addEventListener('click', function () {
+          document.getElementById('cameraInput').click();
+        });
+        document.getElementById('btnPickFiles').addEventListener('click', function () {
+          document.getElementById('multiFileInput').click();
+        });
+
+        function handleFileSelect(e) {
+          var files = Array.prototype.slice.call(e.target.files || []);
+          pendingFiles = pendingFiles.concat(files);
+          e.target.value = '';
+          renderThumbs();
+        }
+        document.getElementById('cameraInput').addEventListener('change', handleFileSelect);
+        document.getElementById('multiFileInput').addEventListener('change', handleFileSelect);
+
+        document.getElementById('btnClearScan').addEventListener('click', function () {
+          pendingFiles = [];
+          renderThumbs();
+          setScanBanner('', '');
+        });
+
+        document.getElementById('btnProcessScan').addEventListener('click', processScanAI);
+        document.getElementById('btnSaveScanned').addEventListener('click', saveScannedToRecap);
+
+        document.getElementById('btnAddScanRow').addEventListener('click', function () {
+          var today = getTodayIso();
+          scannedInvoices.push({
+            selected: true,
+            no_faktur: '',
+            tanggal: today,
+            nama_outlet: '',
+            week: weekFromDate(today),
+            dpp: 0,
+            grand_total: 0,
+            add_ppn: false
+          });
+          renderPreviewList();
+        });
+
+        document.getElementById('chkSelectAll').addEventListener('change', function (e) {
+          var checked = e.target.checked;
+          scannedInvoices.forEach(function (inv) { inv.selected = checked; });
+          renderPreviewList();
+        });
+
+        document.getElementById('previewList').addEventListener('input', function (e) {
+          var idx = parseInt(e.target.getAttribute('data-idx'), 10);
+          if (isNaN(idx) || !scannedInvoices[idx]) return;
+          var inv = scannedInvoices[idx];
+          if (e.target.classList.contains('inv-no')) inv.no_faktur = e.target.value;
+          if (e.target.classList.contains('inv-tgl')) {
+            inv.tanggal = e.target.value;
+            inv.week = weekFromDate(inv.tanggal);
+          }
+          if (e.target.classList.contains('inv-outlet')) inv.nama_outlet = e.target.value;
+          if (e.target.classList.contains('inv-dpp')) inv.dpp = Number(e.target.value) || 0;
+          if (e.target.classList.contains('inv-gt')) inv.grand_total = Number(e.target.value) || 0;
+
+          var finalInput = document.querySelector('.inv-final[data-idx="' + idx + '"]');
+          if (finalInput) finalInput.value = formatRp(calcInvoiceFinal(inv));
+          updatePreviewSummary();
+        });
+
+        document.getElementById('previewList').addEventListener('change', function (e) {
+          var idx = parseInt(e.target.getAttribute('data-idx'), 10);
+          if (isNaN(idx) || !scannedInvoices[idx]) return;
+          var inv = scannedInvoices[idx];
+          if (e.target.classList.contains('inv-chk')) inv.selected = e.target.checked;
+          if (e.target.classList.contains('inv-wk')) inv.week = e.target.value;
+          if (e.target.classList.contains('inv-ppn')) {
+            inv.add_ppn = e.target.checked;
+            var finalInput = document.querySelector('.inv-final[data-idx="' + idx + '"]');
+            if (finalInput) finalInput.value = formatRp(calcInvoiceFinal(inv));
+          }
+          updatePreviewSummary();
+        });
+
+        document.getElementById('previewList').addEventListener('click', function (e) {
+          if (e.target.classList.contains('inv-remove')) {
+            var idx = parseInt(e.target.getAttribute('data-idx'), 10);
+            if (!isNaN(idx)) {
+              scannedInvoices.splice(idx, 1);
+              renderPreviewList();
+            }
+          }
+        });
+
+        document.getElementById('btnAddManual').addEventListener('click', function () { openEditModal(null); });
+        document.getElementById('btnCloseEdit').addEventListener('click', function () { closeModal('editModal'); });
+        document.getElementById('btnCancelEdit').addEventListener('click', function () { closeModal('editModal'); });
+        document.getElementById('btnSaveEdit').addEventListener('click', saveEditModal);
+
+        document.getElementById('recapTableBody').addEventListener('click', function (e) {
+          var editId = e.target.getAttribute('data-edit-id');
+          var delId = e.target.getAttribute('data-del-id');
+          if (editId) {
+            openEditModal(editId);
+          } else if (delId) {
+            if (confirm('Hapus outlet ini dari rekap bulan ' + currentMonth + '?')) {
+              db[currentMonth] = (db[currentMonth] || []).filter(function (r) { return r.id !== delId; });
+              saveDb();
+              renderTable();
+            }
+          }
+        });
+
+        document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+        document.getElementById('btnPrint').addEventListener('click', function () { window.print(); });
+        document.getElementById('btnBackup').addEventListener('click', backupJson);
+        document.getElementById('btnRestore').addEventListener('click', function () {
+          document.getElementById('restoreFileInput').click();
+        });
+        document.getElementById('restoreFileInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              if (parsed && typeof parsed === 'object') {
+                db = parsed;
+                ensureMonth(currentMonth);
+                saveDb();
+                renderTable();
+                alert('Backup berhasil dipulihkan.');
+              }
+            } catch (err) {
+              alert('File JSON tidak valid.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      try {
+        loadDb();
+        bindEvents();
+        renderTable();
+        renderPreviewList();
+      } catch (err) {
+        console.error('Init error:', err);
+      }
+    })();
+  </script>
+</body>
+</html>
